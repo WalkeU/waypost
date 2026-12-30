@@ -1,0 +1,21 @@
+services:
+  waypost:
+    build: .
+    image: waypost:local
+    restart: unless-stopped
+    environment:
+      ADMIN_HOST: "${ADMIN_HOST:-}"
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-25}"
+    ports:
+      # Loopback by default. Set BIND to a LAN address when the reverse proxy runs on another machine.
+      - "${BIND:-127.0.0.1}:${PORT:-3000}:3000"
+    volumes:
+      - data:/app/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 15s
+
+volumes:
+  data:
